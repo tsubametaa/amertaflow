@@ -1,0 +1,22 @@
+# FastAPI & Server (Context7: fastapi[standard] includes uvicorn, python-multipart, httpx, fastapi-cli)
+fastapi[standard]>=0.115.0
+pydantic-settings>=2.6.0
+
+# Big Data Analytics & Risk Scoring (MindBridge-like, CPU-friendly)
+duckdb>=1.1.0
+pandas>=2.2.0
+numpy>=2.0.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+
+# Local Offline OCR (Context7: RapidOCR 2.x/3.x uses rapidocr + onnxruntime)
+rapidocr>=2.0.0
+onnxruntime>=1.19.0
+opencv-python-headless>=4.10.0
+pymupdf>=1.24.0
+
+# Blockchain Verification (SHA-256 + EVM local testnet)
+web3>=7.0.0
+
+# Testing
+pytest>=8.3.0

@@ -1,0 +1,34 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Bun / Next.js
+node_modules/
+.next/
+out/
+
+# Local databases & client audit data (JANGAN commit data klien asli!)
+*.db
+*.duckdb
+*.sqlite
+data/raw/*.csv
+data/raw/*.parquet
+data/invoices/*.jpg
+data/invoices/*.jpeg
+data/invoices/*.png
+data/invoices/*.pdf
+data/iot_logs/*.json
+
+# Local docs / PDF drafts
+docs/
+
+# OS
+.DS_Store
+Thumbs.db

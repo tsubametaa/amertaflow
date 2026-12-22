@@ -9,9 +9,15 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Node / Bun / Next.js
+# Node / Bun / Vite / TanStack Start
 node_modules/
+dist/
+dist-ssr/
 .next/
+.nitro/
+.tanstack/
+.output/
+.vinxi/
 out/
 
 # Local databases & client audit data (JANGAN commit data klien asli!)

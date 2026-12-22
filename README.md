@@ -28,15 +28,16 @@ Proyek ini adalah **platform otomasi audit eksternal laporan keuangan** untuk me
 
 ---
 
-## Peta Spec Implementasi (`/spec`)
+## Peta Spec Implementasi (`/spec` — Dipisah per Domain)
 
-- **[Indeks Master Spec & Peta Struktur Proyek](spec/README.md)** — Peta folder, penempatan `.env`, dan urutan pengerjaan 6 fitur:
-  1. [Fitur 1 — Auth Better Auth + Drizzle (Supabase Postgres) & Dashboard TanStack Start](spec/01_AUTH_DAN_DASHBOARD_SUPABASE.md)
-  2. [Fitur 2 — Materialitas Auditor & Otomasi Sampling MotherDuck](spec/02_MATERIALITAS_DAN_SAMPLING_MOTHERDUCK.md)
-  3. [Fitur 3 — Selective Offline OCR (PDF Campuran 16–46 MB) & Mini-PDF](spec/03_SELECTIVE_OCR_DAN_MINI_PDF.md)
-  4. [Fitur 4 — Workflow n8n (Google Drive ↔ FastAPI ↔ Google Sheets)](spec/04_WORKFLOW_N8N_DRIVE_SHEETS.md)
-  5. [Fitur 5 — Verifikasi Fisik IoT & Segel Integritas Blockchain](spec/05_IOT_DAN_BLOCKCHAIN_INTEGRITY.md)
-  6. [Fitur 6 — Dataset Simulasi, Testing & Evaluasi Bab 4 Skripsi](spec/06_TESTING_DAN_EVALUASI_SKRIPSI.md)
+- **[Indeks Master Spec](spec/README.md)** — Ringkasan struktur, `.env`, dan cara menjalankan semua service:
+  - **Web (`apps/web`)**: [Auth Better Auth + Drizzle (Supabase Postgres) & BFF TanStack Start](spec/web/01_AUTH_DRIZZLE_DAN_BFF.md)
+  - **AI & Analytics (`apps/bot`)**:
+    - [Materialitas Auditor, MotherDuck & Sampling ML (`IsolationForest`)](spec/ai/01_MATERIALITAS_DAN_SAMPLING_MOTHERDUCK.md)
+    - [Selective Offline OCR (PDF Campuran 16–46 MB) & Mini-PDF SA 230](spec/ai/02_SELECTIVE_OCR_DAN_MINI_PDF.md)
+  - **n8n (`automation/n8n`)**: [Workflow Google Drive ↔ FastAPI ↔ Google Sheets (Parent + Sub-workflow)](spec/n8n/01_WORKFLOW_DRIVE_SHEETS.md)
+  - **Blockchain & IoT (`blockchain/`)**: [Foundry/Anvil, `AuditAnchor.sol`, `web3.py` & Simulator IoT Gudang](spec/blockchain/01_IOT_DAN_BLOCKCHAIN_INTEGRITY.md)
+  - **Testing & Skripsi (`data/` & `tests/`)**: [Dataset Simulasi Multi-Akun, Pytest & Evaluasi Bab 4 Skripsi](spec/testing/01_DATASET_TESTING_DAN_SKRIPSI.md)
 
 ---
 

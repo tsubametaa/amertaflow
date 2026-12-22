@@ -1,12 +1,13 @@
 # [WEB] Auth (Better Auth + Drizzle di Supabase Postgres) & BFF TanStack Start
 
-> **Target Folder Kode:** `apps/web`  
+> **Target Folder Kode:** `apps/web`
 > **Referensi Terverifikasi Context7:**
 > - **TanStack Start Server Routes, `createServerFn`, & `createMiddleware`** (`/websites/tanstack_start_framework_react`)
 > - **Supabase PostgreSQL + Drizzle ORM + Better Auth** (terinstall di `apps/web/package.json`)
 
-## Tujuan Modul Web
-Menyediakan antarmuka web auditor di **TanStack Start (`apps/web`, port 3000)** dengan login **Better Auth**, database relasional di **Supabase PostgreSQL via Drizzle ORM**, proteksi sesi memakai **`createMiddleware()`**, serta **BFF Server Routes** penghubung ke FastAPI (`apps/bot`) dan n8n.
+## Tujuan Modul Auth & BFF
+Menyediakan autentikasi **Better Auth**, penyimpanan relasional di **Supabase PostgreSQL via Drizzle ORM**, proteksi sesi memakai **`createMiddleware()`**, serta **BFF Server Routes** penghubung ke FastAPI (`apps/bot`) dan n8n.
+*(Untuk standar UI, spacing 8/16/24, warna 60-30-10, dan struktur layar mobile-first, lihat `00_STANDAR_KODE_DAN_UI.md`, `02_DESIGN_SYSTEM_SHADCN.md`, dan `03_STRUKTUR_HALAMAN_MOBILE_FIRST.md`.)*
 
 ---
 
@@ -113,9 +114,9 @@ export const authMiddleware = createMiddleware().server(async ({ next, request }
 ## 4. BFF Server Routes (`apps/web/src/routes/api/`)
 
 Pola `createFileRoute` sama seperti `src/routes/api/auth/$.ts`:
-1. **`src/routes/api/ai/$.ts`** — Proxy allowlist aman ke FastAPI `apps/bot` (`account-profiles`, `sample-gl`, `vouch-bundle`, `verify`) dengan `authMiddleware` + header server-side `X-Internal-Token`.
-2. **`src/routes/api/vouching/start.ts`** — Trigger Webhook n8n (`engagement_id`, `drive_folder_id`, `account_type`, `selected_doc_types`).
-3. **`src/routes/api/webhooks/n8n.ts`** — Terima callback JSON hasil vouching dari n8n (`await request.json()`), cek `X-Internal-Token`, lalu upsert ke `vouchingWorkingPapers` via Drizzle.
+1. **`src/routes/api/ai/$.ts`**: proxy allowlist aman ke FastAPI `apps/bot` (`account-profiles`, `sample-gl`, `vouch-bundle`, `verify`) dengan `authMiddleware` + header server-side `X-Internal-Token`.
+2. **`src/routes/api/vouching/start.ts`**: trigger Webhook n8n (`engagement_id`, `drive_folder_id`, `account_type`, `selected_doc_types`).
+3. **`src/routes/api/webhooks/n8n.ts`**: terima callback JSON hasil vouching dari n8n (`await request.json()`), cek `X-Internal-Token`, lalu upsert ke `vouchingWorkingPapers` via Drizzle.
 
 ## Checklist Selesai Modul Web
 - [ ] `bun run db:push` sukses membuat tabel Better Auth + 3 tabel audit di Supabase Postgres.

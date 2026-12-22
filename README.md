@@ -31,7 +31,11 @@ Proyek ini adalah **platform otomasi audit eksternal laporan keuangan** untuk me
 ## Peta Spec Implementasi (`/spec` — Dipisah per Domain)
 
 - **[Indeks Master Spec](spec/README.md)** — Ringkasan struktur, `.env`, dan cara menjalankan semua service:
-  - **Web (`apps/web`)**: [Auth Better Auth + Drizzle (Supabase Postgres) & BFF TanStack Start](spec/web/01_AUTH_DRIZZLE_DAN_BFF.md)
+  - **Web (`apps/web`)**:
+    - [Standar Kode Global (<= 300 Baris/File) & Anti-Slop](spec/web/00_STANDAR_KODE_DAN_UI.md)
+    - [Auth Better Auth + Drizzle (Supabase Postgres) & BFF TanStack Start](spec/web/01_AUTH_DRIZZLE_DAN_BFF.md)
+    - [Design System Mobile-First (shadcn/ui, Spacing 8/16/24, Plus Jakarta Sans, 60-30-10)](spec/web/02_DESIGN_SYSTEM_SHADCN.md)
+    - [Struktur 5 Halaman Mobile-First & Hirarki Komponen](spec/web/03_STRUKTUR_HALAMAN_MOBILE_FIRST.md)
   - **AI & Analytics (`apps/bot`)**:
     - [Materialitas Auditor, MotherDuck & Sampling ML (`IsolationForest`)](spec/ai/01_MATERIALITAS_DAN_SAMPLING_MOTHERDUCK.md)
     - [Selective Offline OCR (PDF Campuran 16–46 MB) & Mini-PDF SA 230](spec/ai/02_SELECTIVE_OCR_DAN_MINI_PDF.md)

@@ -1,125 +1,148 @@
-# Fitur 1 — Auth Auditor (Supabase), RLS & Dashboard BFF (`apps/web`)
+# Fitur 1 — Auth (Better Auth + Drizzle di Supabase Postgres) & BFF TanStack Start (`apps/web`)
 
 > **Referensi Terverifikasi Context7:**
-> - **Supabase Auth + SSR & RLS** (`/websites/supabase_guides`)
-> - **Next.js App Router BFF & Route Handlers** (`/vercel/next.js`)
+> - **TanStack Start Server Routes, `createServerFn`, & `createMiddleware`** (`/websites/tanstack_start_framework_react`)
+> - **Supabase PostgreSQL + Drizzle ORM + Better Auth** (sudah terinstall di `apps/web/package.json`)
 
 ## Tujuan Fitur
-Menyediakan ruang kerja web auditor di **Next.js 16 (`apps/web`)** lengkap dengan login berbasis role (`junior`, `senior`, `partner`), isolasi data antar-klien menggunakan **Row Level Security (RLS)** di Supabase PostgreSQL, serta **Backend-for-Frontend (BFF) Route Handlers** yang aman menuju FastAPI (`apps/bot`) dan n8n.
+Menyediakan ruang kerja web auditor di **TanStack Start (`apps/web`, port 3000)** dengan autentikasi **Better Auth**, penyimpanan relasional di **Supabase PostgreSQL via Drizzle ORM**, proteksi route memakai **`createMiddleware()`**, serta **Server API Routes (BFF)** yang aman menuju FastAPI (`apps/bot`) dan n8n.
 
 ---
 
-## 1. Instalasi & Environment (`apps/web`)
+## 1. Environment & Push Schema ke Supabase PostgreSQL (`apps/web`)
 
-```powershell
-cd apps\web
-bun add @supabase/supabase-js @supabase/ssr
-```
-
-Buat file **`apps/web/.env.local`**:
+File **`apps/web/.env.local`** *(dibaca otomatis oleh Vite & `drizzle.config.ts`)*:
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here
+# Connection string PostgreSQL dari Supabase Dashboard -> Connect (Transaction/Session Pooler)
+DATABASE_URL=postgresql://postgres.your-project:your-password@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
+
+# Better Auth
+BETTER_AUTH_SECRET=ganti-dengan-random-string-minimal-32-karakter
+BETTER_AUTH_URL=http://localhost:3000
+
+# Koneksi Internal ke FastAPI & n8n
 INTERNAL_API_TOKEN=samakan-dengan-root-env
 FASTAPI_BASE_URL=http://127.0.0.1:8000
 N8N_VOUCHING_WEBHOOK_URL=http://127.0.0.1:5678/webhook/vouching-start
 ```
 
----
-
-## 2. Setup Supabase Auth di Next.js 16 (`src/` folder)
-
-> **Gotcha Penting Next.js 16 (Context7 `/websites/supabase_guides`):**  
-> Di Next.js 16, file penyegar sesi (*session refresh*) bernama **`src/proxy.ts`** dengan fungsi **`export async function proxy(request: NextRequest)`** — **BUKAN** `middleware.ts`!
-
-File yang perlu dibuat di `apps/web/src/`:
-
-1. **`src/lib/supabase/client.ts`** — Client Component helper memakai `createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!)`.
-2. **`src/lib/supabase/server.ts`** — Server Component / Route Handler helper memakai `createServerClient` + `await cookies()` dengan pola wajib **`getAll()` dan `setAll()`**.
-3. **`src/proxy.ts`** — Refresh session otomatis di setiap request + wajib memanggil **`await supabase.auth.getUser()`** (jangan hanya `getSession()`) lalu redirect user belum login ke `/login` (kecuali `/login` & `/auth`).
-
----
-
-## 3. Schema PostgreSQL & Row Level Security (RLS) di Supabase
-
-Jalankan di **Supabase SQL Editor** untuk mengisolasi data setiap penugasan audit (*engagement*) agar auditor tidak bisa mengakses data klien di luar penugasannya (Context7 `/websites/supabase_guides` — selalu gunakan `enable row level security` + `(select auth.uid())` + *security definer* helper di schema `private` untuk menghindari rekursi RLS):
-
-```sql
-create schema if not exists private;
-
-create table if not exists public.engagements (
-  id uuid primary key default gen_random_uuid(),
-  client_name text not null,
-  fiscal_year int not null,
-  created_by uuid not null references auth.users(id),
-  created_at timestamptz default now()
-);
-
-create table if not exists public.engagement_members (
-  engagement_id uuid not null references public.engagements(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null check (role in ('junior', 'senior', 'partner')),
-  primary key (engagement_id, user_id)
-);
-
-create table if not exists public.vouching_working_papers (
-  id uuid primary key default gen_random_uuid(),
-  engagement_id uuid not null references public.engagements(id) on delete cascade,
-  sample_id text not null,
-  account_type text not null,
-  selected_doc_types jsonb not null,
-  gl_amount numeric(18,2) not null,
-  vouched_amount numeric(18,2),
-  variance numeric(18,2),
-  vouching_status text not null,
-  drive_file_url text,
-  mini_pdf_url text,
-  reviewed_by uuid references auth.users(id),
-  signoff_status text default 'pending',
-  updated_at timestamptz default now()
-);
-
-create or replace function private.get_engagement_role(eng_id uuid, uid uuid)
-returns text
-set search_path = ''
-as $$
-  select role from public.engagement_members
-  where engagement_id = $1 and user_id = $2;
-$$ language sql security definer;
-
-alter table public.engagements enable row level security;
-alter table public.engagement_members enable row level security;
-alter table public.vouching_working_papers enable row level security;
-
-create policy "Members can view assigned engagements"
-  on public.engagements for select to authenticated
-  using (private.get_engagement_role(id, (select auth.uid())) is not null);
-
-create policy "Members can view and update working papers"
-  on public.vouching_working_papers for all to authenticated
-  using (private.get_engagement_role(engagement_id, (select auth.uid())) is not null)
-  with check (private.get_engagement_role(engagement_id, (select auth.uid())) is not null);
+Push tabel Drizzle ke Supabase PostgreSQL:
+```powershell
+cd apps\web
+bun run db:push
 ```
 
 ---
 
-## 4. BFF Route Handlers di Next.js (`apps/web/src/app/api/`)
+## 2. Tambah Tabel Audit di Drizzle Schema (`apps/web/src/db/schema.ts`)
 
-Ikuti pola resmi **Backend-for-Frontend** dari Context7 (`/vercel/next.js` — `backend-for-frontend.mdx` & `route.mdx`):
-1. **`src/app/api/ai/[...slug]/route.ts`**:
-   - Cek user login lewat `supabase.auth.getUser()` terlebih dahulu.
-   - Gunakan `Map` allowlist (cegah SSRF / path traversal):
-     - `'account-profiles'` → `/api/v1/analytics/account-profiles`
-     - `'sample-gl'` → `/api/v1/analytics/sample-gl`
-     - `'vouch-bundle'` → `/api/v1/ocr/vouch-bundle`
-     - `'verify'` → `/api/v1/integrity/verify`
-   - Tambahkan header `X-Internal-Token: process.env.INTERNAL_API_TOKEN` dari server.
-2. **`src/app/api/vouching/start/route.ts`**:
-   - Menerima `POST` JSON (`engagement_id`, `drive_folder_id`, `account_type`, `selected_doc_types`) dari tombol **"Jalankan Vouching"** di UI, lalu meneruskannya ke `process.env.N8N_VOUCHING_WEBHOOK_URL` *(jangan pernah mengirim file PDF 46 MB lewat webhook ini!)*.
-3. **`src/app/api/webhooks/n8n/route.ts`**:
-   - Menerima `POST` callback JSON dari n8n (`await request.json()`), memverifikasi `X-Internal-Token`, lalu upsert hasil ke tabel `vouching_working_papers` di Supabase.
+Tabel Better Auth (`user`, `session`, `account`, `verification`) **sudah terpasang** di `apps/web/src/db/schema.ts`. Tambahkan 3 tabel audit di bawahnya (dan hapus contoh `todos` jika tidak dipakai):
+
+```typescript
+import { integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+
+export const engagements = pgTable('engagements', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  clientName: text('client_name').notNull(),
+  fiscalYear: integer('fiscal_year').notNull(),
+  createdBy: text('created_by')
+    .notNull()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+export const engagementMembers = pgTable(
+  'engagement_members',
+  {
+    engagementId: uuid('engagement_id')
+      .notNull()
+      .references(() => engagements.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    role: text('role').notNull(), // 'junior' | 'senior' | 'partner'
+  },
+  (t) => [primaryKey({ columns: [t.engagementId, t.userId] })],
+)
+
+export const vouchingWorkingPapers = pgTable('vouching_working_papers', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  engagementId: uuid('engagement_id')
+    .notNull()
+    .references(() => engagements.id, { onDelete: 'cascade' }),
+  sampleId: text('sample_id').notNull(),
+  accountType: text('account_type').notNull(),
+  selectedDocTypes: jsonb('selected_doc_types').$type<string[]>().notNull(),
+  glAmount: numeric('gl_amount', { precision: 18, scale: 2 }).notNull(),
+  vouchedAmount: numeric('vouched_amount', { precision: 18, scale: 2 }),
+  variance: numeric('variance', { precision: 18, scale: 2 }),
+  vouchingStatus: text('vouching_status').notNull(),
+  driveFileUrl: text('drive_file_url'),
+  miniPdfUrl: text('mini_pdf_url'),
+  reviewedBy: text('reviewed_by').references(() => user.id),
+  signoffStatus: text('signoff_status').default('pending').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+```
+
+> **Catatan Isolasi Data Klien:** Karena `apps/web` mengakses Supabase Postgres langsung lewat Drizzle (`pg` server-side), **selalu filter query berdasarkan keanggotaan `engagementMembers` (`eq(engagementMembers.userId, context.session.user.id)`)** di setiap server function/route agar auditor hanya bisa mengakses penugasan klien miliknya!
+
+---
+
+## 3. Auth Middleware TanStack Start (`apps/web/src/server/auth-middleware.ts`)
+
+Mengikuti pola resmi Context7 (`/websites/tanstack_start_framework_react`):
+
+```typescript
+import { createMiddleware } from '@tanstack/react-start'
+import { auth } from '#/lib/auth'
+
+export const authMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session) {
+    throw new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  return next({ context: { session } })
+})
+```
+
+Contoh pemakaian di Server Function (`createServerFn`):
+```typescript
+import { createServerFn } from '@tanstack/react-start'
+import { eq } from 'drizzle-orm'
+import { db } from '#/db/index'
+import { engagementMembers } from '#/db/schema'
+import { authMiddleware } from '#/server/auth-middleware'
+
+export const getMyEngagements = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    return db
+      .select()
+      .from(engagementMembers)
+      .where(eq(engagementMembers.userId, context.session.user.id))
+  })
+```
+
+---
+
+## 4. BFF Server Routes di TanStack Start (`apps/web/src/routes/api/`)
+
+Pola `createFileRoute` sama persis dengan `/api/auth/$.ts` yang sudah ada di repo:
+
+1. **`src/routes/api/ai/$.ts`** — Proxy allowlist aman ke FastAPI (`apps/bot`):
+   - Pasang `server: { middleware: [authMiddleware], handlers: { GET, POST } }`.
+   - Allowlist path: `'account-profiles'` → `/api/v1/analytics/account-profiles`, `'sample-gl'` → `/api/v1/analytics/sample-gl`, `'vouch-bundle'` → `/api/v1/ocr/vouch-bundle`, `'verify'` → `/api/v1/integrity/verify`.
+   - Sisipkan header `X-Internal-Token: process.env.INTERNAL_API_TOKEN` dari server.
+2. **`src/routes/api/vouching/start.ts`** — Trigger Webhook n8n:
+   - Terima `POST` JSON (`engagement_id`, `drive_folder_id`, `account_type`, `selected_doc_types`) dari tombol **"Jalankan Vouching"** di UI, lalu `fetch(process.env.N8N_VOUCHING_WEBHOOK_URL!, { method: 'POST', ... })`.
+3. **`src/routes/api/webhooks/n8n.ts`** — Callback dari n8n:
+   - Handler `POST` memverifikasi header `X-Internal-Token`, membaca `await request.json()`, lalu insert/update tabel `vouchingWorkingPapers` lewat Drizzle ORM (`db.insert(vouchingWorkingPapers)...`).
 
 ## Checklist Selesai Fitur 1
-- [ ] User bisa login/logout di `/login` dan terlindungi oleh `src/proxy.ts`.
-- [ ] Tabel `engagements`, `engagement_members`, & `vouching_working_papers` aktif dengan RLS.
-- [ ] BFF `/api/ai/account-profiles` berhasil mengembalikan daftar akun & dokumen dari FastAPI `apps/bot`.
+- [ ] `bun run db:push` sukses membuat tabel Better Auth + 3 tabel audit di Supabase Postgres.
+- [ ] Login/Register lewat Better Auth (`/api/auth/$`) jalan dan `authMiddleware` memblokir request tanpa sesi.
+- [ ] Server Route `/api/ai/account-profiles` berhasil meneruskan respons dari FastAPI `apps/bot`.

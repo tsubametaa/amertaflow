@@ -55,10 +55,10 @@ Buat query SQL di `score_and_sample_gl(cur, request: SamplingRequest)` dengan **
 4. **Prioritas 4 — Porsi Kecil Sampel Acak Tambahan (`additional_random_sample_size`, default 5)**:
    - Hanya diambil dari sisa populasi non-material (`amount < PM` dan belum terpilih di Prioritas 1–3) menggunakan `ORDER BY RANDOM() LIMIT ?` (atau *Monetary Unit Sampling* berbobot nominal).
 
-### Langkah C — Format Output JSON ke Next.js & Google Sheets (PBC)
+### Langkah C — Format Output JSON ke TanStack Start (`apps/web`) & Google Sheets (PBC)
 Kembalikan daftar sampel beserta alasan terpilihnya (`sample_priority_reason`), ringkasan distribusi Benford, dan persentase cakupan nilai rupiah (*coverage %* dari total saldo akun).
 
 ## Checklist Selesai Fitur 2
 - [ ] `MOTHERDUCK_TOKEN` terisi di root `.env` dan `GET /health` menampilkan `"analytics_db": "motherduck"`.
 - [ ] `POST /api/v1/analytics/sample-gl` menghasilkan daftar sampel terurut berdasarkan 4 prioritas di atas.
-- [ ] Hasil uji Benford & nilai *coverage %* bisa ditampilkan di dashboard Next.js.
+- [ ] Hasil uji Benford & nilai *coverage %* bisa ditampilkan di dashboard TanStack Start (`apps/web`).

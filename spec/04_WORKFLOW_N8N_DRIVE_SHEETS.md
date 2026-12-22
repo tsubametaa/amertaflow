@@ -4,7 +4,7 @@
 > - **n8n Self-Hosting, Binary Files, Webhook, Loop, HTTP Request, Google Drive, Google Sheets, Compare Datasets** (`/n8n-io/n8n-docs`)
 
 ## Tujuan Fitur
-Mengotomatisasi pengambilan kumpulan file PDF bundle milik klien dari **Google Drive** (1 file PDF = 1 data sampling, ukuran **16–46 MB / 33–94 halaman**), mengirimnya satu per satu ke **FastAPI (`apps/bot`)**, mencocokkannya dengan **Google Sheets** (termasuk deteksi *double booking*), mengisi **Kertas Kerja Audit (KKA)** khusus dokumen pilihan auditor, lalu mengirim callback ke **Next.js**.
+Mengotomatisasi pengambilan kumpulan file PDF bundle milik klien dari **Google Drive** (1 file PDF = 1 data sampling, ukuran **16–46 MB / 33–94 halaman**), mengirimnya satu per satu ke **FastAPI (`apps/bot`)**, mencocokkannya dengan **Google Sheets** (termasuk deteksi *double booking*), mengisi **Kertas Kerja Audit (KKA)** khusus dokumen pilihan auditor, lalu mengirim callback ke **TanStack Start (`apps/web`)**.
 
 ---
 
@@ -35,7 +35,7 @@ Sesuai dokumentasi *Reduce Memory Consumption* Context7 (`/n8n-io/n8n-docs`), **
 
 ### Workflow A — Parent (`automation/n8n/workflows/01_vouching_parent.json`)
 1. **Webhook** (`Method: POST`, `Path: vouching-start`, `Respond: Using 'Respond to Webhook' node`):
-   - Menerima JSON kecil dari Next.js: `{ "engagement_id", "drive_folder_id", "account_type", "selected_doc_types" }`.
+   - Menerima JSON kecil dari TanStack Start (`apps/web`): `{ "engagement_id", "drive_folder_id", "account_type", "selected_doc_types" }`.
 2. **Google Drive** (`Resource: File/Folder`, `Operation: Search` di `drive_folder_id`, filter MIME `application/pdf`).
 3. **Code Node (JavaScript)** — Ekstrak nomor sampel dari nama file (contoh `33 SIJA - PEMBELIAN.pdf` → `sample_no = "33"`):
    ```javascript
@@ -56,7 +56,7 @@ Sesuai dokumentasi *Reduce Memory Consumption* Context7 (`/n8n-io/n8n-docs`), **
    });
    ```
 4. **Loop Over Items** (`Batch Size: 1`) → **Execute Workflow** memanggil Workflow B (`02_vouching_single_file`).
-5. Setelah loop selesai → **Respond to Webhook** mengirim ringkasan total file yang berhasil di-vouching ke Next.js.
+5. Setelah loop selesai → **Respond to Webhook** mengirim ringkasan total file yang berhasil di-vouching ke TanStack Start (`apps/web`).
 
 ---
 
@@ -81,10 +81,10 @@ Sesuai dokumentasi *Reduce Memory Consumption* Context7 (`/n8n-io/n8n-docs`), **
 6. **Code Node (JavaScript)**:
    - Hitung `variance = gl_amount - vouched_amount`, cek terhadap `clearly_trivial`, dan tentukan status (`VOUCHED_CLEAN`, `VARIANCE`, `INCOMPLETE_REQUIRED_DOC`, `DOUBLE_BOOKING`, atau `NEEDS_AUDITOR_REVIEW`).
 7. **Google Sheets** (`Operation: Append or Update Row`, `Mapping Column Mode: Map Each Column Manually`, `Column to Match On: sample_id`) → tulis hasil KKA khusus dokumen terpilih.
-8. **HTTP Request (Callback ke Next.js)** → `POST http://127.0.0.1:3000/api/webhooks/n8n` (header `X-Internal-Token`).
+8. **HTTP Request (Callback ke TanStack Start `apps/web`)** → `POST http://127.0.0.1:3000/api/webhooks/n8n` (header `X-Internal-Token`).
 9. **Node Terakhir (Edit Fields)**: **Hanya kembalikan JSON kecil (~1 KB)** (`sample_id`, `vouching_status`, `variance`) ke Parent Workflow — jangan kembalikan binary data agar RAM file 46 MB langsung dilepas!
 
 ## Checklist Selesai Fitur 4
 - [ ] Kredensial Google Drive & Sheets aktif tanpa error `401`.
 - [ ] Kedua workflow di-export ke `automation/n8n/workflows/` agar tersimpan di Git.
-- [ ] Uji 3 file PDF besar berurutan: RAM tetap stabil dan hasil masuk ke Google Sheets + callback Next.js.
+- [ ] Uji 3 file PDF besar berurutan: RAM tetap stabil dan hasil masuk ke Google Sheets + callback ke `apps/web`.

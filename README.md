@@ -40,7 +40,11 @@ Proyek ini adalah **platform otomasi audit eksternal laporan keuangan** untuk me
     - [Materialitas Auditor, MotherDuck & Sampling ML (`IsolationForest`)](spec/ai/01_MATERIALITAS_DAN_SAMPLING_MOTHERDUCK.md)
     - [Selective Offline OCR (PDF Campuran 16–46 MB) & Mini-PDF SA 230](spec/ai/02_SELECTIVE_OCR_DAN_MINI_PDF.md)
   - **n8n (`automation/n8n`)**: [Workflow Google Drive ↔ FastAPI ↔ Google Sheets (Parent + Sub-workflow)](spec/n8n/01_WORKFLOW_DRIVE_SHEETS.md)
-  - **Blockchain & IoT (`blockchain/`)**: [Foundry/Anvil, `AuditAnchor.sol`, `web3.py` & Simulator IoT Gudang](spec/blockchain/01_IOT_DAN_BLOCKCHAIN_INTEGRITY.md)
+  - **Blockchain & IoT (`blockchain/`)**:
+    - [Indeks & Struktur Foundry](spec/blockchain/README.md)
+    - [Smart Contract `AuditAnchor.sol`, Unit Test & Deploy](spec/blockchain/01_SMART_CONTRACT_AUDIT_ANCHOR.md)
+    - [Integrasi `web3.py` v8 & FastAPI](spec/blockchain/02_WEB3_CLIENT_DAN_FASTAPI.md)
+    - [Simulator IoT, 3-Way Match & Tamper Test](spec/blockchain/03_IOT_SIMULATOR_DAN_3WAY_MATCH.md)
   - **Testing & Skripsi (`data/` & `tests/`)**: [Dataset Simulasi Multi-Akun, Pytest & Evaluasi Bab 4 Skripsi](spec/testing/01_DATASET_TESTING_DAN_SKRIPSI.md)
 
 ---

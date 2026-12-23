@@ -1,12 +1,13 @@
-import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  index,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
 
-export const todos = pgTable('todos', {
-  id: serial().primaryKey(),
-  title: text().notNull(),
-  createdAt: timestamp('created_at').defaultNow(),
-})
-
-import { boolean, index } from 'drizzle-orm/pg-core'
+// Supabase PostgreSQL khusus tabel akun Better Auth.
+// Seluruh data audit (penugasan, materialitas, sampling, vouching) berada di DuckDB/MotherDuck.
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -30,6 +31,7 @@ export const session = pgTable(
     createdAt: timestamp('createdAt').notNull().defaultNow(),
     updatedAt: timestamp('updatedAt')
       .notNull()
+      .defaultNow()
       .$onUpdate(() => new Date()),
     ipAddress: text('ipAddress'),
     userAgent: text('userAgent'),
@@ -59,6 +61,7 @@ export const account = pgTable(
     createdAt: timestamp('createdAt').notNull().defaultNow(),
     updatedAt: timestamp('updatedAt')
       .notNull()
+      .defaultNow()
       .$onUpdate(() => new Date()),
   },
   (table) => [index('account_userId_idx').on(table.userId)],

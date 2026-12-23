@@ -32,8 +32,8 @@ Mesin utama di `apps/bot` sudah berjalan dan lulus **36 pengujian otomatis (`pyt
 | **Aplikasi Web Auditor** | `apps/web` | Tampilan kerja auditor: login, atur materialitas, pilih dokumen, review & *sign-off* KKA | **Dalam pengembangan** (TanStack Start + Drizzle + Better Auth) |
 | **Otomasi Drive & Sheets** | `automation/n8n` | Ambil PDF dari Google Drive, kirim ke `apps/bot`, tulis hasil ke Google Sheets (KKA) | **Terpasang** (mengikuti spec workflow) |
 | **Integritas Blockchain & IoT** | `blockchain/` | Proteksi tambahan anti-ubah berkas (hanya simpan kode sidik jari hash, tanpa data klien) | **Tahap spesifikasi** |
-| **Database Akun & KKA** | Cloud (Gratis) | Supabase PostgreSQL (500 MB) untuk akun auditor dan status Kertas Kerja | **Terhubung via `.env`** |
-| **Database Populasi GL** | Cloud (Gratis) | MotherDuck / DuckDB (10 GB) untuk olah data Buku Besar skala besar (otomatis fallback lokal jika token kosong) | **Siap dipakai** |
+| **Database Akun** | Cloud (Gratis) | Supabase PostgreSQL hanya untuk tabel akun Better Auth (`user`, `session`, `account`, `verification`) | **Terhubung via `.env`** |
+| **Database Audit & Populasi GL** | Cloud (Gratis) | MotherDuck / DuckDB (10 GB) untuk penugasan, materialitas, sampling, vouching, dan data GL (otomatis fallback lokal jika token kosong) | **Siap dipakai** |
 
 ---
 
@@ -58,6 +58,7 @@ apps/bot/
 - `GET /health` : Cek status server dan mode database (`motherduck` atau `local_duckdb`).
 - `GET /api/v1/analytics/account-profiles` : Daftar pilihan dokumen bawaan per akun audit (*Inventory*, *Revenue*, *COGS*, *Fixed Assets*, dll.).
 - `POST /api/v1/analytics/sample-gl` : Jalankan sampling otomatis dari file GL (CSV/Parquet di folder `data/`).
+- `/api/v1/audit/*` : kontrak API internal data audit di DuckDB/MotherDuck (penugasan, materialitas, sampling, vouching, mini-PDF) yang dipakai BFF `apps/web` dengan header `X-Internal-Token` (implementasi backend dikerjakan terpisah di `apps/bot`).
 - `POST /api/v1/ocr/vouch-bundle` : Pilah & baca dokumen terpilih dari 1 file PDF gabungan (tersedia mode `async_mode=true` untuk file tebal agar tidak timeout).
 - `GET /api/v1/ocr/jobs/{job_id}` : Pantau progres halaman yang sedang dibaca dan ambil hasil akhir.
 - `GET /api/v1/ocr/jobs/{job_id}/mini-pdf` : Unduh sekali Mini-PDF bukti terpilih (otomatis dihapus dari RAM setelah diunduh).

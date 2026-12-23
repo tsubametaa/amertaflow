@@ -10,43 +10,161 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EngagementsRouteImport } from './routes/engagements'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as EngagementsIndexRouteImport } from './routes/engagements/index'
+import { Route as EngagementsEngagementIdRouteImport } from './routes/engagements/$engagementId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiMiniPdfSampleIdRouteImport } from './routes/api/mini-pdf/$sampleId'
+import { Route as EngagementsEngagementIdIndexRouteImport } from './routes/engagements/$engagementId/index'
+import { Route as EngagementsEngagementIdMaterialityRouteImport } from './routes/engagements/$engagementId/materiality'
+import { Route as EngagementsEngagementIdSamplingRouteImport } from './routes/engagements/$engagementId/sampling'
+import { Route as EngagementsEngagementIdVouchingRouteImport } from './routes/engagements/$engagementId/vouching'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EngagementsRoute = EngagementsRouteImport.update({
+  id: '/engagements',
+  path: '/engagements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EngagementsIndexRoute = EngagementsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EngagementsRoute,
+} as any)
+const EngagementsEngagementIdRoute = EngagementsEngagementIdRouteImport.update({
+  id: '/$engagementId',
+  path: '/$engagementId',
+  getParentRoute: () => EngagementsRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMiniPdfSampleIdRoute = ApiMiniPdfSampleIdRouteImport.update({
+  id: '/api/mini-pdf/$sampleId',
+  path: '/api/mini-pdf/$sampleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EngagementsEngagementIdIndexRoute =
+  EngagementsEngagementIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => EngagementsEngagementIdRoute,
+  } as any)
+const EngagementsEngagementIdMaterialityRoute =
+  EngagementsEngagementIdMaterialityRouteImport.update({
+    id: '/materiality',
+    path: '/materiality',
+    getParentRoute: () => EngagementsEngagementIdRoute,
+  } as any)
+const EngagementsEngagementIdSamplingRoute =
+  EngagementsEngagementIdSamplingRouteImport.update({
+    id: '/sampling',
+    path: '/sampling',
+    getParentRoute: () => EngagementsEngagementIdRoute,
+  } as any)
+const EngagementsEngagementIdVouchingRoute =
+  EngagementsEngagementIdVouchingRouteImport.update({
+    id: '/vouching',
+    path: '/vouching',
+    getParentRoute: () => EngagementsEngagementIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/engagements': typeof EngagementsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/engagements/$engagementId': typeof EngagementsEngagementIdRouteWithChildren
+  '/engagements/': typeof EngagementsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/mini-pdf/$sampleId': typeof ApiMiniPdfSampleIdRoute
+  '/engagements/$engagementId/materiality': typeof EngagementsEngagementIdMaterialityRoute
+  '/engagements/$engagementId/sampling': typeof EngagementsEngagementIdSamplingRoute
+  '/engagements/$engagementId/vouching': typeof EngagementsEngagementIdVouchingRoute
+  '/engagements/$engagementId/': typeof EngagementsEngagementIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/engagements': typeof EngagementsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/mini-pdf/$sampleId': typeof ApiMiniPdfSampleIdRoute
+  '/engagements/$engagementId/materiality': typeof EngagementsEngagementIdMaterialityRoute
+  '/engagements/$engagementId/sampling': typeof EngagementsEngagementIdSamplingRoute
+  '/engagements/$engagementId/vouching': typeof EngagementsEngagementIdVouchingRoute
+  '/engagements/$engagementId': typeof EngagementsEngagementIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/engagements': typeof EngagementsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/engagements/$engagementId': typeof EngagementsEngagementIdRouteWithChildren
+  '/engagements/': typeof EngagementsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/mini-pdf/$sampleId': typeof ApiMiniPdfSampleIdRoute
+  '/engagements/$engagementId/materiality': typeof EngagementsEngagementIdMaterialityRoute
+  '/engagements/$engagementId/sampling': typeof EngagementsEngagementIdSamplingRoute
+  '/engagements/$engagementId/vouching': typeof EngagementsEngagementIdVouchingRoute
+  '/engagements/$engagementId/': typeof EngagementsEngagementIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/engagements'
+    | '/login'
+    | '/engagements/$engagementId'
+    | '/engagements/'
+    | '/api/auth/$'
+    | '/api/mini-pdf/$sampleId'
+    | '/engagements/$engagementId/materiality'
+    | '/engagements/$engagementId/sampling'
+    | '/engagements/$engagementId/vouching'
+    | '/engagements/$engagementId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/auth/$'
+  to:
+    | '/'
+    | '/login'
+    | '/engagements'
+    | '/api/auth/$'
+    | '/api/mini-pdf/$sampleId'
+    | '/engagements/$engagementId/materiality'
+    | '/engagements/$engagementId/sampling'
+    | '/engagements/$engagementId/vouching'
+    | '/engagements/$engagementId'
+  id:
+    | '__root__'
+    | '/'
+    | '/engagements'
+    | '/login'
+    | '/engagements/$engagementId'
+    | '/engagements/'
+    | '/api/auth/$'
+    | '/api/mini-pdf/$sampleId'
+    | '/engagements/$engagementId/materiality'
+    | '/engagements/$engagementId/sampling'
+    | '/engagements/$engagementId/vouching'
+    | '/engagements/$engagementId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EngagementsRoute: typeof EngagementsRouteWithChildren
+  LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiMiniPdfSampleIdRoute: typeof ApiMiniPdfSampleIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +176,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/engagements': {
+      id: '/engagements'
+      path: '/engagements'
+      fullPath: '/engagements'
+      preLoaderRoute: typeof EngagementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engagements/': {
+      id: '/engagements/'
+      path: '/'
+      fullPath: '/engagements/'
+      preLoaderRoute: typeof EngagementsIndexRouteImport
+      parentRoute: typeof EngagementsRoute
+    }
+    '/engagements/$engagementId': {
+      id: '/engagements/$engagementId'
+      path: '/$engagementId'
+      fullPath: '/engagements/$engagementId'
+      preLoaderRoute: typeof EngagementsEngagementIdRouteImport
+      parentRoute: typeof EngagementsRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -65,12 +211,85 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mini-pdf/$sampleId': {
+      id: '/api/mini-pdf/$sampleId'
+      path: '/api/mini-pdf/$sampleId'
+      fullPath: '/api/mini-pdf/$sampleId'
+      preLoaderRoute: typeof ApiMiniPdfSampleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engagements/$engagementId/': {
+      id: '/engagements/$engagementId/'
+      path: '/'
+      fullPath: '/engagements/$engagementId/'
+      preLoaderRoute: typeof EngagementsEngagementIdIndexRouteImport
+      parentRoute: typeof EngagementsEngagementIdRoute
+    }
+    '/engagements/$engagementId/materiality': {
+      id: '/engagements/$engagementId/materiality'
+      path: '/materiality'
+      fullPath: '/engagements/$engagementId/materiality'
+      preLoaderRoute: typeof EngagementsEngagementIdMaterialityRouteImport
+      parentRoute: typeof EngagementsEngagementIdRoute
+    }
+    '/engagements/$engagementId/sampling': {
+      id: '/engagements/$engagementId/sampling'
+      path: '/sampling'
+      fullPath: '/engagements/$engagementId/sampling'
+      preLoaderRoute: typeof EngagementsEngagementIdSamplingRouteImport
+      parentRoute: typeof EngagementsEngagementIdRoute
+    }
+    '/engagements/$engagementId/vouching': {
+      id: '/engagements/$engagementId/vouching'
+      path: '/vouching'
+      fullPath: '/engagements/$engagementId/vouching'
+      preLoaderRoute: typeof EngagementsEngagementIdVouchingRouteImport
+      parentRoute: typeof EngagementsEngagementIdRoute
+    }
   }
 }
 
+interface EngagementsEngagementIdRouteChildren {
+  EngagementsEngagementIdMaterialityRoute: typeof EngagementsEngagementIdMaterialityRoute
+  EngagementsEngagementIdSamplingRoute: typeof EngagementsEngagementIdSamplingRoute
+  EngagementsEngagementIdVouchingRoute: typeof EngagementsEngagementIdVouchingRoute
+  EngagementsEngagementIdIndexRoute: typeof EngagementsEngagementIdIndexRoute
+}
+
+const EngagementsEngagementIdRouteChildren: EngagementsEngagementIdRouteChildren =
+  {
+    EngagementsEngagementIdMaterialityRoute:
+      EngagementsEngagementIdMaterialityRoute,
+    EngagementsEngagementIdSamplingRoute: EngagementsEngagementIdSamplingRoute,
+    EngagementsEngagementIdVouchingRoute: EngagementsEngagementIdVouchingRoute,
+    EngagementsEngagementIdIndexRoute: EngagementsEngagementIdIndexRoute,
+  }
+
+const EngagementsEngagementIdRouteWithChildren =
+  EngagementsEngagementIdRoute._addFileChildren(
+    EngagementsEngagementIdRouteChildren,
+  )
+
+interface EngagementsRouteChildren {
+  EngagementsEngagementIdRoute: typeof EngagementsEngagementIdRouteWithChildren
+  EngagementsIndexRoute: typeof EngagementsIndexRoute
+}
+
+const EngagementsRouteChildren: EngagementsRouteChildren = {
+  EngagementsEngagementIdRoute: EngagementsEngagementIdRouteWithChildren,
+  EngagementsIndexRoute: EngagementsIndexRoute,
+}
+
+const EngagementsRouteWithChildren = EngagementsRoute._addFileChildren(
+  EngagementsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EngagementsRoute: EngagementsRouteWithChildren,
+  LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiMiniPdfSampleIdRoute: ApiMiniPdfSampleIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

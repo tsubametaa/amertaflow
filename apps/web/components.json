@@ -17,5 +17,14 @@
     "lib": "#/lib",
     "hooks": "#/hooks"
   },
-  "iconLibrary": "lucide"
+  "iconLibrary": "lucide",
+  "registries": {
+    "@uistacks": "https://uistacks.dev/r/{name}.json",
+    "@uistacks-pro": {
+      "url": "https://uistacks.dev/r/pro/{name}.json",
+      "headers": {
+        "Authorization": "Bearer ${UISTACKS_LICENSE_KEY}"
+      }
+    }
+  }
 }

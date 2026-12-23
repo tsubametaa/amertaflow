@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     default_overall_materiality: float = 100_000_000.0
     default_performance_materiality: float = 50_000_000.0
     default_clearly_trivial: float = 3_000_000.0
+    max_pdf_upload_mb: int = 100
+    ocr_job_ttl_seconds: int = 900
 
     model_config = SettingsConfigDict(
         env_file=(REPO_ROOT / ".env", BOT_DIR / ".env"),

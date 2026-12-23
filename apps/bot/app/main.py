@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .routers import analytics, integrity, ocr
-from .services.duck_analytics import create_parent_duckdb_connection
+from .services.sampling.connection import create_parent_duckdb_connection
 
 
 @asynccontextmanager
